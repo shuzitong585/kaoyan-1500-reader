@@ -16,6 +16,17 @@
 .wb-suite-back .wb-suite-arrow{font-size:14px;line-height:1}
 @media (max-width:600px){.wb-suite-back{height:32px;padding:0 12px;font-size:12px}}
 </style>
+
+<style>
+/* 单元 PDF 下载按钮（注入，独立于站点样式） */
+a.wb-dlpdf{display:block;width:calc(100% - 40px);max-width:520px;margin:10px auto 0;padding:12px 14px;
+  border:1.5px solid var(--pink-l,#e7c9d6);border-radius:12px;background:var(--card,#fff);
+  color:var(--pink-d,#b5567f);text-align:center;text-decoration:none;font-size:15px;font-weight:600;
+  font-family:inherit;transition:.18s;line-height:1.4}
+a.wb-dlpdf:hover{background:var(--pink-l,#f7e6ee)}
+a.wb-dlpdf small{display:block;font-size:11.5px;font-weight:400;opacity:.72;margin-top:2px}
+a.wb-dlpdf.missing{opacity:.45;pointer-events:none}
+</style>
 </head>
 <body>
 <a class="wb-suite-back" href="https://shuzitong585.github.io/" title="返回「考研词汇 · 四阶通关」合集首页"><span class="wb-suite-arrow" aria-hidden="true">&#8592;</span><span>四阶通关 · 词汇合集</span></a>
@@ -35,5 +46,40 @@
   </template>
   <script src="data/units.js?v=8"></script>
   <script src="app.js?v=14"></script>
+
+<script>
+/* 注入：单元 PDF 下载按钮（跟随 [data-unit-id] 变化，纯加法） */
+(function(){
+  var FNAME = "1500_article_";
+  var btn = null;
+  function ensure(){
+    var el = document.querySelector("[data-unit-id]");
+    if(!el) return;
+    var id = (el.textContent || "").trim();
+    if(!/^[A-Za-z0-9]+$/.test(id)) return;
+    if(!btn){
+      btn = document.createElement("a");
+      btn.className = "wb-dlpdf";
+      btn.setAttribute("download", "");
+      var host = el.closest("header") || document.body;
+      host.insertAdjacentElement("afterend", btn);
+    }
+    btn.href = "pdf/" + FNAME + id + ".pdf";
+    btn.setAttribute("download", id + "_单元资料.pdf");
+    btn.innerHTML = "📄 下载本单元 PDF<small>课文精读 + 词汇详解 · 可打印</small>";
+    btn.classList.remove("missing");
+  }
+  function watch(){
+    var el = document.querySelector("[data-unit-id]");
+    if(!el) return;
+    ensure();
+    if(window.MutationObserver){
+      new MutationObserver(ensure).observe(el, {childList:true, characterData:true, subtree:true});
+    }
+  }
+  if(document.readyState === "loading"){document.addEventListener("DOMContentLoaded", watch);}
+  else{watch();}
+})();
+</script>
 </body>
 </html>
